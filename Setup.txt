@@ -1,0 +1,46 @@
+STACKBLACK   /   0.5.0                                      APPLE SILICON
+Local developer build • personal use • ad-hoc signed, not notarized
+
+01    INSTALL
+Quit HerdBlack or the previous StackBlack from its menu bar. Drag StackBlack.app into your Applications folder, replacing the old copy. Do not run it from the disk image. Use one copy at a time. Upgrades reuse ~/Library/Application Support/HerdBlack in place. Substitute that path for the StackBlack profile below on upgrades. No Herd installation, Homebrew, Python or Xcode is needed for the bundled stack. This build was tested on macOS 27.2.1. Allow it only if you trust its origin. Keep your old installation and back up data before migrating.
+
+02    FIRST RUN — PERMISSIONS
+On first launch StackBlack asks for every permission it needs, once, in a single welcome screen: Launch at login (resumes your sites, services, Reverb servers and Mail) and, optionally, administrator approval for the .test resolver. Both can be granted, skipped or changed later in Settings → Permissions. Protected folders and HTTPS trust can require additional macOS approval at use time. Close the window to keep the menu running. Quit stops owned processes. A fresh profile starts empty. Import missing Herd links is optional and only reads site links, PHP pins and certificate presence, not keys or databases.
+
+Runtimes: PHP 8.4 and 8.5; Node 22.24.0 and 24.24.0 with their bundled npm. Old PHP 8.2/8.3 selections move to 8.4. NVM pins for 22/24 follow the bundled major; other Node pins inherit the default. External installations are unchanged.
+
+Sites → Link site: choose a trusted Laravel folder or a folder with index.php/index.html. New links start immediately; Start and Stop remember your choice. Scan folder is a one-time scan. Create New Site downloads Laravel via Composer and runs the project setup scripts. Use a unique folder name like shop-demo. The menu's PHP and Node choices affect unpinned sites and the app's terminal. Choose a site → Terminal for a pinned session. The Composer update check is informational; it does not install software.
+
+03    REALTIME — REVERB
+Any linked project with laravel/reverb installed (vendor/laravel/reverb present) shows a Realtime section on its page. Start Reverb runs `php artisan reverb:start` for that project on a private port, first free unreserved port from 2021 to 3020 on first successful start only, bound to 127.0.0.1 with the project's PHP runtime, its pinned environment and the site's database/Redis overrides. The Site Actions menu offers "Start Reverb on all sites". Stopping or unlinking a site stops its Reverb server. The port stays assigned even while stopped and after reboot. A conflict reports an error instead of changing the port. Unlinking releases the reservation. A running Reverb server resumes on launch together with its site. Reverb is manual by design: StackBlack never installs the package for you; run composer require laravel/reverb in the project first.
+
+04    PERSISTENCE
+Everything you configure is stored in settings.json and restored on launch: site list, PHP/Node pins, SSL, database and Redis bindings, start/stop choices, enabled services, Mailpit, Reverb servers and their ports, standard-mode selection and default runtimes. Stop excludes a site from future launches; start restores it. Services you start stay enabled. To reset, quit StackBlack and remove the settings file.
+
+05    NETWORK
+Default: http://shop-demo.localhost:18080 or https://shop-demo.localhost:18443. Use Chrome for wildcard localhost. For SSL enable Secure, start the site, then use Settings → Show root certificate. Only if you trust the local CA, import the public root.crt into your login Keychain and set SSL trust. Never share its private key. Do not trust a root obtained from someone else.
+
+Optional .test: stop conflicting web servers first. In Services start DNSMasq and verify with `dig @127.0.0.1 -p 15353 shop-demo.test +short`. Use Settings → Configure .test DNS (or Grant… in Permissions) and approve the macOS prompt to point all .test lookups at StackBlack. Your previous resolver, if present, is preserved at /etc/stackblack-test-backup-<timestamp>. Check DNS verifies the macOS resolver. Alternatively, back up and configure /etc/resolver/test manually as an administrator:
+    nameserver 127.0.0.1
+    port 15353
+Stop all sites, switch Settings to standard ports 80/443, then start the sites. Revert by switching back and restoring your previous resolver. Only the approved DNS button writes the dedicated resolver. Keychain and shell configuration remain manual. Update APP_URL yourself when changing domains.
+
+06    SERVICES
+New private instances only, on 127.0.0.1. Start the ones you need. Credentials reveals a private password file for each database/cache. Create a separate database and limited user before pointing an app at it. Active database and DNS services resume on launch.
+    PostgreSQL 18     15432    user herdblack, database postgres
+    MySQL 8.4         13306    user root
+    PostgreSQL 19     15433    user herdblack, database postgres
+    MySQL 9.4         13307    user root
+    Redis             16379    default user
+Both PostgreSQL versions support CREATE EXTENSION postgis; run it once per spatial database. Selecting a Database Name (including the current name) writes the six DB fields in the existing project .env, backs up changed files under the profile’s env-backups/<site>/ and clears Laravel’s config cache. Project .env drops the override without undoing previous edits. Keep .env and backups private. Restart external workers and reopen existing terminals after switching. Stored credentials stay outside the app. Never publish the contents of connections/.
+    Mailpit SMTP       1025    no TLS or login, no outbound relay configured
+    Mailpit web       18025    accessible to local processes; start in Mail
+    Reverb            2021+    one port per site, bound to 127.0.0.1
+Existing database folders are not migrated. Never copy another server's data directory over these. Export logically, restore to fresh instances and verify before removing any previous stack. Check MySQL version compatibility before importing.
+
+07    FILES
+~/Library/Application Support/StackBlack contains settings.json, engine.log, certificates, local service data, secrets and mail. Keep private and back up. For optional global shell tools prepend this to PATH in your own shell after the first launch:
+    export PATH="$HOME/Library/Application Support/StackBlack/env/global-default.local:$PATH"
+To stop using StackBlack disable login launch, quit, restore any manual DNS, shell and Keychain changes, then remove the app. Preserve the data directory until backups are verified.
+
+Runtime notices and download records are inside Contents/Resources/tools. This local build is not a public redistribution package.
